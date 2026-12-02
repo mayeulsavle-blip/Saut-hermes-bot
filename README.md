@@ -34,9 +34,15 @@ combien de places. À toi de regarder : 2 places, dimanche 21 mars.
    pour que GitHub le lance. Onglet Actions → « Surveiller la billetterie » →
    « Run workflow » pour un premier passage à la main.
 
-Rythme : toutes les 30 minutes tant que le dépôt est privé (voir le
-commentaire dans le fichier). GitHub peut retarder un passage de quelques
-minutes. Un signe de vie arrive une fois par jour.
+Rythme : toutes les 5 minutes, ce qui suppose un dépôt **public** (les
+minutes y sont gratuites ; privé, le quota gratuit serait épuisé en une
+semaine — voir le commentaire dans le fichier). GitHub peut retarder un
+passage de quelques minutes. Un signe de vie arrive une fois par jour : s'il
+ne vient plus, regarde l'onglet Actions.
+
+GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans
+commit. Il prévient par mail ; un clic sur « Enable workflow » dans l'onglet
+Actions suffit à repartir.
 
 ## Sur ton ordinateur (quand tu es devant)
 
