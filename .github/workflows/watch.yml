@@ -1,11 +1,13 @@
 name: Surveiller la billetterie
 
 on:
-  # Toutes les 5 minutes : gratuit dans un dépôt public. Dans un dépôt privé
-  # GitHub n'offre que 2 000 minutes par mois et compte une minute par
-  # passage : y mettre '7,37 * * * *' (toutes les 30 minutes).
+  # Dépôt privé : GitHub offre 2 000 minutes par mois et compte une minute
+  # par passage. Toutes les 20 minutes de 7 h à 23 h (heure de Paris, hiver),
+  # une fois par heure la nuit : 56 passages par jour, 1 740 minutes par mois.
+  # Dans un dépôt public les minutes sont gratuites : '*/5 * * * *'.
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '4,24,44 6-21 * * *'
+    - cron: '4 22,23,0-5 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -20,27 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
+      # Vide tant qu'il n'y a pas de secret : le sujet de config.json sert.
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
     steps:
-      - if: env.NTFY_TOPIC == ''
-        run: echo "::warning::Le secret NTFY_TOPIC manque, rien n'est surveillé. Voir le README."
       - uses: actions/checkout@v4
-        if: env.NTFY_TOPIC != ''
       - uses: actions/setup-node@v4
-        if: env.NTFY_TOPIC != ''
         with:
           node-version: 22
       # Ce que le bot retient d'un passage à l'autre (déjà prévenu ou non).
       - uses: actions/cache/restore@v4
-        if: env.NTFY_TOPIC != ''
         with:
           path: state.json
           key: etat-${{ github.run_id }}
           restore-keys: etat-
       - run: node src/check.mjs
-        if: env.NTFY_TOPIC != ''
       - uses: actions/cache/save@v4
-        if: always() && env.NTFY_TOPIC != '' && hashFiles('state.json') != ''
+        if: always() && hashFiles('state.json') != ''
         with:
           path: state.json
           key: etat-${{ github.run_id }}

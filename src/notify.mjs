@@ -1,9 +1,19 @@
 // Notification sur le téléphone par ntfy (https://ntfy.sh).
-// Le nom du sujet tient lieu de mot de passe : il vient de NTFY_TOPIC,
-// jamais du dépôt.
+// Le nom du sujet tient lieu de mot de passe. Il est dans config.json tant
+// que le dépôt est privé ; dans un dépôt public il doit venir du secret
+// NTFY_TOPIC, et il faut en changer (l'ancien reste dans l'historique).
+import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-export async function notifier(message, { sujet = process.env.NTFY_TOPIC, fetchImpl = fetch, delais = [3000, 10000, 20000] } = {}) {
+/** Le sujet : NTFY_TOPIC s'il est donné, sinon `sujet` de config.json. */
+export async function sujetConfigure() {
+  if (process.env.NTFY_TOPIC) return process.env.NTFY_TOPIC;
+  const config = JSON.parse(await readFile(new URL('../config.json', import.meta.url), 'utf8'));
+  return config.sujet || '';
+}
+
+export async function notifier(message, { sujet, fetchImpl = fetch, delais = [3000, 10000, 20000] } = {}) {
+  sujet ??= await sujetConfigure();
   if (!sujet) throw new Error('NTFY_TOPIC manque : le nom de ton sujet ntfy');
   const corps = JSON.stringify({
     topic: sujet,
