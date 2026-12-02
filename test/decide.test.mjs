@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { lire, consulter } from '../src/availability.mjs';
+import { decider, enPause, ETAT_INITIAL } from '../src/decide.mjs';
+
+const config = { billetterie: 'https://exemple/', seance: 'dimanche 21 mars', places: 2, rappelMinutes: 10, pauseSiBloqueMinutes: 60 };
+const MIN = 60000;
+const T0 = 1_800_000_000_000;
+const donnees = async (nom) => JSON.parse(await readFile(new URL(`data/${nom}`, import.meta.url), 'utf8'));
+const complet = { etat: 'complet', slug: 'x-soldout', titre: '' };
+const ouvert = { etat: 'ouvert', slug: 'tickets', titre: 'Choisissez vos billets' };
+const titres = (r) => r.messages.map((m) => m.titre);
+
+test('la réponse relevée sur le site le 2 décembre 2026 se lit « complet »', async () => {
+  assert.deepEqual(lire(await donnees('complet.json')), { etat: 'complet', slug: 'x-soldout', titre: 'La billetterie est désormais complète.' });
+});
+
+test('toute autre étape que x-soldout se lit « ouvert »', async () => {
+  assert.equal(lire(await donnees('ouvert.json')).etat, 'ouvert');
+});
+
+test('une réponse sans first_step est une erreur, pas « complet »', () => {
+  assert.throws(() => lire({}));
+});
+
+test('refus, panne et réseau coupé sont des états, pas des exceptions', async () => {
+  const rep = (status, corps = {}) => async () => ({ status, ok: status < 400, json: async () => corps });
+  assert.equal((await consulter('w', { fetchImpl: rep(403) })).etat, 'bloque');
+  assert.equal((await consulter('w', { fetchImpl: rep(429) })).etat, 'bloque');
+  assert.equal((await consulter('w', { fetchImpl: rep(500) })).etat, 'erreur');
+  assert.equal((await consulter('w', { fetchImpl: rep(200, {}) })).etat, 'erreur');
+  assert.equal((await consulter('w', { fetchImpl: async () => { throw new Error('coupé'); } })).etat, 'erreur');
+});
+
+test('premier passage complet : un signe de vie, pas d\'alerte', () => {
+  const r = decider(ETAT_INITIAL, complet, T0, config);
+  assert.deepEqual(r.messages.map((m) => m.priorite), ['min']);
+  assert.deepEqual(decider(r.etat, complet, T0 + 5 * MIN, config).messages, []);
+});
+
+test('complet → ouvert : alerte urgente une fois, rappel après 10 minutes', () => {
+  let r = decider({ ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 }, ouvert, T0, config);
+  assert.equal(r.messages[0].priorite, 'urgent');
+  assert.match(r.messages[0].texte, /2 places, dimanche 21 mars/);
+  const apres5 = decider(r.etat, ouvert, T0 + 5 * MIN, config);
+  assert.deepEqual(apres5.messages, []);
+  const apres10 = decider(apres5.etat, ouvert, T0 + 10 * MIN, config);
+  assert.equal(apres10.messages[0].priorite, 'urgent');
+});
+
+test('ouvert → complet : on le dit, sans urgence', () => {
+  const r = decider({ ...ETAT_INITIAL, etat: 'ouvert', slug: 'tickets', derniereAlerte: T0 }, complet, T0 + MIN, config);
+  assert.deepEqual(titres(r), ['Saut Hermès : de nouveau complet']);
+});
+
+test('trois échecs de suite préviennent une fois ; le retour aussi', () => {
+  const err = { etat: 'erreur', detail: 'HTTP 500' };
+  let e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 };
+  const envoyes = [];
+  for (let i = 0; i < 5; i++) {
+    const r = decider(e, err, T0 + i * MIN, config);
+    e = r.etat;
+    envoyes.push(r.messages.length);
+  }
+  assert.deepEqual(envoyes, [0, 0, 1, 0, 0]);
+  assert.equal(e.etat, 'complet', 'une panne n\'efface pas le dernier état connu');
+  assert.deepEqual(titres(decider(e, complet, T0 + 6 * MIN, config)), ['Saut Hermès : le bot revoit la billetterie']);
+});
+
+test('une ouverture pendant une panne alerte quand même', () => {
+  const e = { ...ETAT_INITIAL, etat: 'complet', echecs: 2, dernierSigneDeVie: T0 };
+  assert.equal(decider(e, ouvert, T0, config).messages[0].priorite, 'urgent');
+});
+
+test('refusé par le site : on prévient et on se tait une heure', () => {
+  const r = decider({ ...ETAT_INITIAL, etat: 'complet' }, { etat: 'bloque', detail: 'HTTP 403' }, T0, config);
+  assert.equal(r.messages.length, 1);
+  assert.ok(enPause(r.etat, T0 + 59 * MIN));
+  assert.ok(!enPause(r.etat, T0 + 61 * MIN));
+});
+
+test('un signe de vie par jour quand rien ne se passe', () => {
+  const e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 };
+  assert.deepEqual(decider(e, complet, T0 + 23 * 60 * MIN, config).messages, []);
+  assert.equal(decider(e, complet, T0 + 24 * 60 * MIN, config).messages[0].priorite, 'min');
+});
+
+test('ntfy : un 429 passager est réessayé, un refus net ne l\'est pas', async () => {
+  const { notifier } = await import('../src/notify.mjs');
+  const m = { titre: 't', texte: 'x', priorite: 'urgent', lien: 'https://exemple/' };
+  const suite = (codes) => { let i = 0; const f = async () => ({ ok: codes[i] < 400, status: codes[i++] }); f.appels = () => i; return f; };
+  let f = suite([429, 500, 200]);
+  await notifier(m, { sujet: 's', fetchImpl: f, delais: [1, 1, 1] });
+  assert.equal(f.appels(), 3);
+  f = suite([429, 429, 429, 429]);
+  await assert.rejects(notifier(m, { sujet: 's', fetchImpl: f, delais: [1, 1, 1] }), /429/);
+  f = suite([400, 200]);
+  await assert.rejects(notifier(m, { sujet: 's', fetchImpl: f, delais: [1] }), /400/);
+  assert.equal(f.appels(), 1);
+  await assert.rejects(notifier(m, { sujet: '', fetchImpl: f }), /NTFY_TOPIC/);
+});

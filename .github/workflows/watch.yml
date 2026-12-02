@@ -1,0 +1,40 @@
+name: Surveiller la billetterie
+
+on:
+  # Dépôt privé : GitHub offre 2 000 minutes par mois et compte une minute
+  # par passage. Toutes les 30 minutes = 1 440 minutes, ça tient. Dans un
+  # dépôt public les minutes sont gratuites : on peut mettre '*/5 * * * *'.
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  passage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Ce que le bot retient d'un passage à l'autre (déjà prévenu ou non).
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: etat-${{ github.run_id }}
+          restore-keys: etat-
+      - run: node src/check.mjs
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state.json
+          key: etat-${{ github.run_id }}

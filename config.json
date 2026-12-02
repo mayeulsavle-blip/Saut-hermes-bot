@@ -1,0 +1,9 @@
+{
+  "widget": "423da411-3492-4da4-8375-18dbe4cfe5f6",
+  "billetterie": "https://billetterie2027.sauthermes.com/",
+  "seance": "dimanche 21 mars",
+  "places": 2,
+  "rappelMinutes": 10,
+  "pauseSiBloqueMinutes": 60,
+  "intervalleLocalSecondes": 60
+}
