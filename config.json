@@ -5,5 +5,6 @@
   "places": 2,
   "rappelMinutes": 10,
   "pauseSiBloqueMinutes": 60,
-  "intervalleLocalSecondes": 60
+  "intervalleLocalSecondes": 60,
+  "sujet": "saut-hermes-9735434f4548aa78a48a8fdf29eb8b"
 }
