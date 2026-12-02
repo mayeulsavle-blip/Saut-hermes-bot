@@ -1,0 +1,12 @@
+{
+  "name": "saut-hermes-bot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node src/check.mjs",
+    "watch": "node src/watch.mjs",
+    "essai": "node src/notify.mjs --test"
+  }
+}

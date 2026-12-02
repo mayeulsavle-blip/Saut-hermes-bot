@@ -1,0 +1,118 @@
+{
+ "widget_key": "423da411-3492-4da4-8375-18dbe4cfe5f6",
+ "name": "Waiting queue - MODULE GP - HERMÈS (mini-site)",
+ "default_language": "fr-fr",
+ "languages": [
+  "fr-fr",
+  "en-gb",
+  "es-es",
+  "it",
+  "de-de",
+  "nl-nl"
+ ],
+ "widget_events": [
+  {
+   "id": 2503487,
+   "event": {
+    "id": 2503487,
+    "name": "Saut Hermès au Grand Palais 2027",
+    "publication_status": "published",
+    "use_sessions": false,
+    "time_status": "upcoming",
+    "timezone": "Europe/Paris",
+    "description": "",
+    "translations": {},
+    "address": {
+     "name": "Paris",
+     "address1": "",
+     "address2": "",
+     "state": "",
+     "zip_code": "",
+     "city": "",
+     "country": "",
+     "coordinates": null
+    },
+    "start_date": "2027-03-19T10:00:00Z",
+    "end_date": "2027-03-21T18:00:00Z",
+    "picture": null,
+    "full_picture": null,
+    "subtitle": "",
+    "surtitle": "",
+    "website": "",
+    "status": "published",
+    "pyvar_only": false,
+    "currency": "EUR",
+    "sale_start_date": "2026-12-02T09:00:00",
+    "sale_end_date": null
+   },
+   "name": "Saut Hermès au Grand Palais 2027",
+   "widget_event_key": "E2503487",
+   "created": "2026-10-01T08:49:39Z"
+  },
+  {
+   "id": 29813,
+   "event": {
+    "id": 2503487,
+    "name": "Saut Hermès au Grand Palais 2027",
+    "publication_status": "published",
+    "use_sessions": false,
+    "time_status": "upcoming",
+    "timezone": "Europe/Paris",
+    "description": "",
+    "translations": {},
+    "address": {
+     "name": "Paris",
+     "address1": "",
+     "address2": "",
+     "state": "",
+     "zip_code": "",
+     "city": "",
+     "country": "",
+     "coordinates": null
+    },
+    "start_date": "2027-03-19T10:00:00Z",
+    "end_date": "2027-03-21T18:00:00Z",
+    "picture": null,
+    "full_picture": null,
+    "subtitle": "",
+    "surtitle": "",
+    "website": "",
+    "status": "published",
+    "pyvar_only": false,
+    "currency": "EUR",
+    "sale_start_date": "2026-12-02T09:00:00",
+    "sale_end_date": null
+   },
+   "name": "MODULE GP - HERMÈS (mini-site)",
+   "widget_event_key": "423da411-3492-4da4-8375-18dbe4cfe5f6",
+   "created": "2026-11-09T08:08:55Z"
+  }
+ ],
+ "customs": {
+  "seating": {
+   "show_rows": true
+  },
+  "css": "(retiré)"
+ },
+ "first_step": {
+  "slug": "x-soldout",
+  "token": "(retiré)",
+  "data": {
+   "title": "La billetterie est désormais complète.",
+   "subtitle": "",
+   "icon": null,
+   "subtitle_icon": null,
+   "header_icon": null,
+   "description": ""
+  },
+  "skip_allowed": false,
+  "previous_allowed": false,
+  "reset_allowed": false,
+  "is_final": true
+ },
+ "tracking": {
+  "gaid": "",
+  "gtm": "",
+  "fbid": ""
+ }
+}
