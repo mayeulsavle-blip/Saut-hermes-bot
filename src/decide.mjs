@@ -83,12 +83,16 @@ export function decider(precedent, releve, maintenant, config) {
   e.etat = releve.etat;
   e.slug = releve.slug;
 
-  // Un signe de vie par jour, pour savoir que ça tourne.
+  // Un signe de vie par jour, pour savoir que ça tourne. Le tout premier
+  // sonne normalement : c'est lui qui montre que l'installation marche.
   if (messages.length === 0 && maintenant - e.dernierSigneDeVie >= 24 * 60 * MIN) {
+    const premier = !e.dernierSigneDeVie;
     messages.push({
-      titre: 'Saut Hermès : le bot surveille',
-      texte: 'Toujours complet. Prochain signe de vie demain.',
-      priorite: 'min',
+      titre: premier ? 'Saut Hermès : le bot est en route' : 'Saut Hermès : le bot surveille',
+      texte: premier
+        ? `La billetterie est ${releve.etat === 'ouvert' ? 'OUVERTE' : 'complète'}. Tu seras prévenu ici dès qu'elle change.`
+        : 'Toujours complet. Prochain signe de vie demain.',
+      priorite: premier ? 'default' : 'min',
       lien,
     });
   }
