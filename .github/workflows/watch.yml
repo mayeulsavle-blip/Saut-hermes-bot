@@ -1,7 +1,7 @@
 name: Surveiller la billetterie
 
 on:
-  # Toutes les 5 minutes : gratuit dans un dépôt public. Dans un dépôt privé
+  # Toutes les 5 minutes : c'est gratuit dans un dépôt public. Dans un dépôt privé
   # GitHub n'offre que 2 000 minutes par mois et compte une minute par
   # passage : y mettre '7,37 * * * *'.
   schedule:
