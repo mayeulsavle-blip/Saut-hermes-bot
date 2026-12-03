@@ -17,6 +17,25 @@ export function enPause(etat, maintenant) {
   return maintenant < (etat.bloqueJusqua || 0);
 }
 
+/**
+ * L'instant du dernier rendez-vous « signe de vie » déjà passé : les heures
+ * de `config.signesDeVie` ("09:00", "19:00"), lues dans `config.fuseau`.
+ * Sans réglage, un par 24 heures.
+ */
+export function dernierRendezVous(maintenant, config) {
+  const heures = config.signesDeVie;
+  if (!heures || heures.length === 0) return maintenant - 24 * 60 * MIN;
+  const [h, m] = new Intl.DateTimeFormat('en-GB', {
+    timeZone: config.fuseau || 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(maintenant)).split(':').map(Number);
+  const ici = h * 60 + m;
+  const ecarts = heures.map((t) => {
+    const [hh, mm] = t.split(':').map(Number);
+    return (ici - (hh * 60 + mm) + 1440) % 1440;
+  });
+  return maintenant - Math.min(...ecarts) * MIN;
+}
+
 export function decider(precedent, releve, maintenant, config) {
   const e = { ...ETAT_INITIAL, ...precedent };
   const messages = [];
@@ -87,16 +106,18 @@ export function decider(precedent, releve, maintenant, config) {
   e.etat = releve.etat;
   e.slug = releve.slug;
 
-  // Un signe de vie par jour, pour savoir que ça tourne. Le tout premier
-  // sonne normalement : c'est lui qui montre que l'installation marche.
-  if (messages.length === 0 && maintenant - e.dernierSigneDeVie >= 24 * 60 * MIN) {
+  // Des signes de vie à heures fixes, pour savoir que ça tourne : le premier
+  // passage réussi après chaque rendez-vous en envoie un, sauf si le bot a
+  // déjà donné des nouvelles depuis. Le tout premier dit que c'est installé.
+  if (messages.length === 0 && e.dernierSigneDeVie < dernierRendezVous(maintenant, config)) {
     const premier = !e.dernierSigneDeVie;
+    const ouvert = releve.etat === 'ouvert';
     messages.push({
       titre: premier ? 'Saut Hermès : le bot est en route' : 'Saut Hermès : le bot surveille',
       texte: premier
-        ? `La billetterie est ${releve.etat === 'ouvert' ? 'OUVERTE' : 'complète'}. Tu seras prévenu ici dès qu'elle change.`
-        : 'Toujours complet. Prochain signe de vie demain.',
-      priorite: premier ? 'default' : 'min',
+        ? `La billetterie est ${ouvert ? 'OUVERTE' : 'complète'}. Tu seras prévenu ici dès qu'elle change.`
+        : ouvert ? 'La billetterie est toujours OUVERTE.' : 'Toujours complet. Je continue de regarder toutes les 2 minutes.',
+      priorite: 'default',
       lien,
     });
   }

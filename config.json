@@ -5,5 +5,10 @@
   "places": 2,
   "rappelMinutes": 10,
   "pauseSiBloqueMinutes": 60,
-  "intervalleLocalSecondes": 60
+  "intervalleLocalSecondes": 60,
+  "signesDeVie": [
+    "09:00",
+    "19:00"
+  ],
+  "fuseau": "Europe/Paris"
 }

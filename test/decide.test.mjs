@@ -86,10 +86,39 @@ test('refusé par le site : on prévient et on se tait une heure', () => {
   assert.ok(!enPause(r.etat, T0 + 61 * MIN));
 });
 
-test('un signe de vie par jour quand rien ne se passe', () => {
+test('sans réglage, un signe de vie par 24 heures', () => {
   const e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 };
   assert.deepEqual(decider(e, complet, T0 + 23 * 60 * MIN, config).messages, []);
-  assert.equal(decider(e, complet, T0 + 24 * 60 * MIN, config).messages[0].priorite, 'min');
+  assert.equal(decider(e, complet, T0 + 24 * 60 * MIN + 1, config).messages.length, 1);
+});
+
+test('deux signes de vie par jour, à 9 h et 19 h heure de Paris', () => {
+  const c = { ...config, signesDeVie: ['09:00', '19:00'], fuseau: 'Europe/Paris' };
+  const paris = (h, m = 0, jour = 10) => Date.UTC(2026, 11, jour, h - 1, m); // décembre : UTC+1
+  let e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: paris(7, 30) };
+  const envois = [];
+  for (let t = paris(7, 32); t <= paris(8, 0, 11); t += 2 * MIN) {
+    const r = decider(e, complet, t, c);
+    e = r.etat;
+    if (r.messages.length) envois.push(new Date(t).toISOString().slice(8, 16));
+  }
+  assert.deepEqual(envois, ['10T08:00', '10T18:00'], '9 h et 19 h à Paris, une fois chacun');
+  // Le bot était en panne à 9 h : le signe part au premier passage réussi après.
+  e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: paris(19, 0, 9) };
+  assert.equal(decider(e, complet, paris(9, 40), c).messages.length, 1);
+  // Une alerte à 18 h 50 vaut des nouvelles : pas de signe de vie à 19 h…
+  e = { ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: paris(9, 0) };
+  assert.equal(decider(e, complet, paris(18, 58), c).messages.length, 0);
+  e = decider({ ...e, etat: 'ouvert', slug: 'tickets' }, complet, paris(18, 58), c).etat;
+  // …mais celui d'après, oui.
+  assert.equal(decider(e, complet, paris(19, 2), c).messages.length, 1);
+});
+
+test('l\'heure d\'été est suivie (19 h à Paris = 17 h UTC en juillet)', async () => {
+  const { dernierRendezVous } = await import('../src/decide.mjs');
+  const c = { signesDeVie: ['09:00', '19:00'], fuseau: 'Europe/Paris' };
+  const t = Date.UTC(2027, 6, 1, 17, 30);
+  assert.equal(dernierRendezVous(t, c), Date.UTC(2027, 6, 1, 17, 0));
 });
 
 test('ntfy : un 429 passager est réessayé, un refus net ne l\'est pas', async () => {

@@ -47,7 +47,8 @@ Les notifications partent de la base, pas de la fonction : ntfy.sh refuse
 les adresses partagées des fonctions. La base renvoie une alerte tant que
 ntfy n'a pas répondu oui.
 
-Un signe de vie discret arrive une fois par jour. S'il ne vient plus : le
+Un signe de vie arrive deux fois par jour, à 9 h et à 19 h (`signesDeVie`
+dans `config.json`, puis redéployer la fonction). S'il ne vient plus : le
 projet est peut-être en pause (Supabase met en pause un projet gratuit resté
 une semaine sans activité).
 
