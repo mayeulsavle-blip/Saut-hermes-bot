@@ -10,12 +10,18 @@ widget de billetterie. Il n'achète rien, ne met rien au panier, ne passe
 aucune file d'attente ni aucun captcha. Si le site le refuse, il prévient et
 se tait une heure.
 
-## Ce qu'il sait voir, et ce qu'il ne sait pas
+## Le dimanche, et ce qu'il ne sait pas encore voir
 
-Tant que tout est vendu, la billetterie ne montre aucune séance : seulement
-« La billetterie est désormais complète. ». Le bot prévient donc dès que
-**quelque chose** rouvre, sans pouvoir dire d'avance si c'est le dimanche ni
-combien de places. À toi de regarder : 2 places, dimanche 21 mars.
+On attend 2 places pour le dimanche 21 mars. Tant que tout est vendu, la
+billetterie ne montre aucune séance : seulement « La billetterie est
+désormais complète. ». Le bot prévient donc dès que **quelque chose**
+rouvre, et dit dans le titre s'il voit le mot « dimanche » dans ce qui
+s'affiche. Il ne tait aucune alerte sur ce seul indice : personne n'a encore
+vu à quoi ressemble une réouverture.
+
+À la première réouverture, ce que la billetterie affiche est gardé
+(`saut_hermes_etat.ouverture`) : c'est de quoi écrire un vrai filtre
+« dimanche seulement ».
 
 ## Recevoir les alertes (une fois)
 

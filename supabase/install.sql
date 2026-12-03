@@ -10,9 +10,12 @@ create table if not exists public.saut_hermes_etat (
   etat  jsonb not null default '{}',
   sujet text not null default '',
   cle   text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+  ouverture jsonb,  -- la dernière réouverture vue, telle que reçue
   maj   timestamptz not null default now()
 );
 alter table public.saut_hermes_etat enable row level security;
+alter table public.saut_hermes_etat add column if not exists ouverture jsonb;
+revoke all on public.saut_hermes_etat from anon, authenticated;
 insert into public.saut_hermes_etat (id) values (1) on conflict do nothing;
 
 -- Le sujet ntfy, à part, pour qu'il ne soit jamais dans le dépôt :
@@ -32,6 +35,7 @@ create table if not exists public.saut_hermes_envois (
   cree    timestamptz not null default now()
 );
 alter table public.saut_hermes_envois enable row level security;
+revoke all on public.saut_hermes_envois from anon, authenticated;
 
 create or replace function public.saut_hermes_pousser() returns void
 language plpgsql security definer set search_path = '' as $f$

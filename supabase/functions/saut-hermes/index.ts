@@ -51,8 +51,14 @@ Deno.serve(async (req: Request) => {
   const ecrit = await fetch(TABLE, {
     method: "PATCH",
     headers: enTetes,
-    body: JSON.stringify({ etat, maj: new Date(maintenant).toISOString() }),
+    // À une réouverture, on garde l'étape reçue : c'est la seule façon
+    // d'apprendre à quoi ressemblent les séances remises en vente.
+    body: JSON.stringify({
+      etat,
+      maj: new Date(maintenant).toISOString(),
+      ...(releve.brut ? { ouverture: { vue: new Date(maintenant).toISOString(), etape: releve.brut } } : {}),
+    }),
   });
   if (!ecrit.ok) return json({ erreur: `état non écrit (HTTP ${ecrit.status})` }, 500);
-  return json({ billetterie: releve.etat, detail: releve.detail ?? releve.slug, deposes: messages.map((m) => m.titre) });
+  return json({ billetterie: releve.etat, detail: releve.detail ?? releve.slug, dimanche: releve.dimanche, deposes: messages.map((m) => m.titre) });
 });

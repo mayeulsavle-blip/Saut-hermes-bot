@@ -17,7 +17,11 @@ test('la réponse relevée sur le site le 2 décembre 2026 se lit « complet »'
 });
 
 test('toute autre étape que x-soldout se lit « ouvert »', async () => {
-  assert.equal(lire(await donnees('ouvert.json')).etat, 'ouvert');
+  const r = lire(await donnees('ouvert.json'));
+  assert.equal(r.etat, 'ouvert');
+  assert.equal(r.dimanche, false);
+  assert.equal(r.brut.slug, 'tickets');
+  assert.equal(r.brut.token, undefined, 'le jeton ne se garde pas');
 });
 
 test('une réponse sans first_step est une erreur, pas « complet »', () => {
@@ -44,6 +48,7 @@ test('complet → ouvert : alerte urgente une fois, rappel après 10 minutes', (
   let r = decider({ ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 }, ouvert, T0, config);
   assert.equal(r.messages[0].priorite, 'urgent');
   assert.match(r.messages[0].texte, /2 places, dimanche 21 mars/);
+  assert.match(r.messages[0].texte, /Je ne vois pas le mot « dimanche »/);
   const apres5 = decider(r.etat, ouvert, T0 + 5 * MIN, config);
   assert.deepEqual(apres5.messages, []);
   const apres10 = decider(apres5.etat, ouvert, T0 + 10 * MIN, config);
@@ -108,4 +113,15 @@ test('le corps ntfy : priorité en chiffre, lien, et pas d\'envoi sans sujet', a
   assert.deepEqual([c.topic, c.title, c.message, c.priority, c.click], ['s', 't', 'x', 5, 'https://exemple/']);
   assert.equal(corpsNtfy({ titre: 't', texte: 'x', priorite: 'min' }, 's').priority, 1);
   assert.throws(() => corpsNtfy({ titre: 't', texte: 'x' }, ''), /NTFY_TOPIC/);
+});
+
+test("le dimanche est repéré où qu'il soit dans l'étape, et dit dans l'alerte", () => {
+  const etape = (data) => ({ first_step: { slug: 'tickets', token: 'x', data } });
+  assert.equal(lire(etape({ title: 'Billets', sessions: [{ name: 'Samedi journée' }, { name: 'Dimanche' }] })).dimanche, true);
+  assert.equal(lire(etape({ items: [{ label: 'Sunday 21 March' }] })).dimanche, true);
+  assert.equal(lire(etape({ items: [{ date: '21/03/2027' }] })).dimanche, true);
+  assert.equal(lire(etape({ sessions: [{ name: 'Samedi nocturne' }] })).dimanche, false);
+  const r = decider({ ...ETAT_INITIAL, etat: 'complet', dernierSigneDeVie: T0 }, { ...ouvert, dimanche: true }, T0, config);
+  assert.equal(r.messages[0].priorite, 'urgent');
+  assert.match(r.messages[0].titre, /DIMANCHE/);
 });

@@ -14,14 +14,36 @@ export function urlApi(widget) {
   return `https://api.weezevent.com/ticket/widgets/${widget}?locale=fr-fr`;
 }
 
-/** Réponse de l'API → { etat: 'complet' | 'ouvert', slug, titre }. */
+// La séance qu'on attend : le dimanche 21 mars. Tant que tout est complet la
+// billetterie ne montre aucune séance, donc on ne sait pas encore sous
+// quelle forme elles apparaîtront à la réouverture. On cherche le mot dans
+// tout ce que l'étape affiche, pour le dire dans l'alerte ; on ne s'en sert
+// pas pour taire une alerte, faute d'avoir vu une vraie réouverture.
+const DIMANCHE = /dimanche|sunday|21\s*(mars|march)|21[/.-]0?3/i;
+
+/** Tous les textes d'un objet, à plat. */
+function textes(valeur, vus = []) {
+  if (typeof valeur === 'string') vus.push(valeur);
+  else if (valeur && typeof valeur === 'object') {
+    for (const [cle, v] of Object.entries(valeur)) if (cle !== 'token') textes(v, vus);
+  }
+  return vus;
+}
+
+/**
+ * Réponse de l'API → { etat: 'complet' | 'ouvert', slug, titre } et, quand
+ * c'est ouvert, `dimanche` (le mot y figure-t-il ?) et `brut` (l'étape telle
+ * que reçue, sans son jeton, pour apprendre la forme d'une réouverture).
+ */
 export function lire(json) {
   const etape = json && json.first_step;
   if (!etape || typeof etape.slug !== 'string') {
     throw new Error('réponse inattendue : pas de first_step.slug');
   }
   const titre = (etape.data && etape.data.title) || '';
-  return { etat: etape.slug === SLUG_COMPLET ? 'complet' : 'ouvert', slug: etape.slug, titre };
+  if (etape.slug === SLUG_COMPLET) return { etat: 'complet', slug: etape.slug, titre };
+  const { token: _jeton, ...brut } = etape;
+  return { etat: 'ouvert', slug: etape.slug, titre, dimanche: textes(etape.data).some((t) => DIMANCHE.test(t)), brut };
 }
 
 /**

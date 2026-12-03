@@ -54,10 +54,14 @@ export function decider(precedent, releve, maintenant, config) {
     const rappel = maintenant - e.derniereAlerte >= config.rappelMinutes * MIN;
     if (nouveau || rappel) {
       messages.push({
-        titre: 'Saut Hermès : la billetterie a rouvert !',
+        titre: releve.dimanche
+          ? 'Saut Hermès : ça rouvre, DIMANCHE est affiché !'
+          : 'Saut Hermès : la billetterie a rouvert !',
         texte:
           `Elle n'affiche plus « complet »${releve.titre ? ` (« ${releve.titre} »)` : ''}. ` +
-          `Vas-y tout de suite : ${config.places} places, ${config.seance}.`,
+          (releve.dimanche
+            ? `Le dimanche y figure. Vas-y tout de suite : ${config.places} places.`
+            : `Je ne vois pas le mot « dimanche » : va vérifier tout de suite (${config.places} places, ${config.seance}).`),
         priorite: 'urgent',
         lien,
       });
