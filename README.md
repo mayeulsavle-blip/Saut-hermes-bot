@@ -27,20 +27,41 @@ combien de places. À toi de regarder : 2 places, dimanche 21 mars.
 Ce nom tient lieu de mot de passe : quiconque le connaît peut lire et
 envoyer les alertes. Le dépôt est public : il n'y figure nulle part.
 
-## Sur GitHub (tourne tout seul)
+## Là où ça tourne : Supabase
 
-1. Dépôt → Settings → Secrets and variables → Actions → « New repository
-   secret » : nom `NTFY_TOPIC`, valeur le nom de ton sujet.
-2. Onglet Actions → « Surveiller la billetterie » → « Run workflow » pour un
-   premier passage : « le bot est en route » arrive sur le téléphone.
+La surveillance tourne toute seule dans un projet Supabase, **toutes les
+2 minutes**, sans ordinateur. Elle y ajoute, sans toucher au reste :
 
-Rythme : toutes les 5 minutes (gratuit parce que le dépôt est public).
-GitHub peut retarder un passage de quelques minutes. Un signe de vie discret
-arrive une fois par jour : s'il ne vient plus, regarde l'onglet Actions.
+- une fonction `saut-hermes` (un passage : lire la billetterie, décider) ;
+- une table `saut_hermes_etat` (ce que le bot retient, le sujet ntfy, la clé
+  d'appel) et une table `saut_hermes_envois` (les notifications à envoyer) ;
+- une tâche planifiée `saut-hermes` (pg_cron) et l'extension `pg_net`.
 
-GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans
-commit. Il prévient par mail ; « Enable workflow » dans l'onglet Actions
-suffit à repartir.
+Les notifications partent de la base, pas de la fonction : ntfy.sh refuse
+les adresses partagées des fonctions. La base renvoie une alerte tant que
+ntfy n'a pas répondu oui.
+
+Un signe de vie discret arrive une fois par jour. S'il ne vient plus : le
+projet est peut-être en pause (Supabase met en pause un projet gratuit resté
+une semaine sans activité).
+
+Pour voir que ça tourne, dans l'éditeur SQL du projet :
+
+```sql
+select maj, etat from saut_hermes_etat;                       -- dernier passage
+select * from cron.job_run_details order by start_time desc limit 5;
+```
+
+Installer ailleurs : `supabase/install.sql`, puis déployer
+`supabase/functions/saut-hermes/` avec, à côté de `index.ts`,
+`src/availability.mjs`, `src/decide.mjs`, `src/ntfy.mjs` et `config.json`.
+Tout enlever après le concours : `supabase/desinstaller.sql`.
+
+## Sur GitHub (à la main seulement)
+
+Onglet Actions → « Surveiller la billetterie » → « Run workflow » fait un
+passage (il faut le secret `NTFY_TOPIC`). GitHub n'a jamais lancé la tâche
+planifiée de ce dépôt ; elle a été retirée.
 
 ## Sur ton ordinateur (quand tu es devant)
 
@@ -60,7 +81,9 @@ navigateur habituel, en plus de la notification.
 
 - `src/availability.mjs` : tout ce que le bot sait du site.
 - `src/decide.mjs` : quand prévenir (fonction pure, testée).
-- `src/notify.mjs`, `src/check.mjs` (un passage), `src/watch.mjs` (boucle).
+- `src/ntfy.mjs` (le message ntfy), `src/notify.mjs`, `src/check.mjs` (un
+  passage), `src/watch.mjs` (boucle).
+- `supabase/` : ce qui tourne en continu.
 - `npm test` ; `node src/check.mjs --dry-run` lit le vrai site sans rien
   envoyer ; `--fixture test/data/ouvert.json` joue une réouverture.
 - `test/data/complet.json` est la réponse relevée le 2 décembre 2026.

@@ -101,3 +101,11 @@ test('ntfy : un 429 passager est réessayé, un refus net ne l\'est pas', async 
   assert.equal(f.appels(), 1);
   await assert.rejects(notifier(m, { sujet: '', fetchImpl: f }), /NTFY_TOPIC/);
 });
+
+test('le corps ntfy : priorité en chiffre, lien, et pas d\'envoi sans sujet', async () => {
+  const { corpsNtfy } = await import('../src/ntfy.mjs');
+  const c = corpsNtfy({ titre: 't', texte: 'x', priorite: 'urgent', lien: 'https://exemple/' }, 's');
+  assert.deepEqual([c.topic, c.title, c.message, c.priority, c.click], ['s', 't', 'x', 5, 'https://exemple/']);
+  assert.equal(corpsNtfy({ titre: 't', texte: 'x', priorite: 'min' }, 's').priority, 1);
+  assert.throws(() => corpsNtfy({ titre: 't', texte: 'x' }, ''), /NTFY_TOPIC/);
+});

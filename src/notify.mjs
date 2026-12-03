@@ -2,37 +2,10 @@
 // Le nom du sujet tient lieu de mot de passe : il vient de NTFY_TOPIC (un
 // secret sur GitHub), jamais du dépôt, qui est public.
 import { pathToFileURL } from 'node:url';
+import { envoyer } from './ntfy.mjs';
 
-export async function notifier(message, { sujet = process.env.NTFY_TOPIC, fetchImpl = fetch, delais = [3000, 10000, 20000] } = {}) {
-  if (!sujet) throw new Error('NTFY_TOPIC manque : le nom de ton sujet ntfy');
-  const corps = JSON.stringify({
-    topic: sujet,
-    title: message.titre,
-    message: message.texte,
-    priority: { min: 1, low: 2, default: 3, high: 4, urgent: 5 }[message.priorite] ?? 3,
-    click: message.lien,
-    tags: message.priorite === 'urgent' ? ['racehorse', 'rotating_light'] : ['racehorse'],
-  });
-  // ntfy.sh limite par adresse, et celles de GitHub sont partagées : un 429
-  // n'est souvent que passager, on réessaie.
-  let dernier;
-  for (const attente of [0, ...delais]) {
-    if (attente) await new Promise((r) => setTimeout(r, attente));
-    try {
-      const rep = await fetchImpl('https://ntfy.sh/', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: corps,
-        signal: AbortSignal.timeout(20000),
-      });
-      if (rep.ok) return;
-      dernier = new Error(`ntfy a répondu HTTP ${rep.status}`);
-      if (rep.status !== 429 && rep.status < 500) break;
-    } catch (e) {
-      dernier = e;
-    }
-  }
-  throw dernier;
+export function notifier(message, { sujet = process.env.NTFY_TOPIC, ...options } = {}) {
+  return envoyer(message, sujet, options);
 }
 
 // `node src/notify.mjs --test` : une notification d'essai.
