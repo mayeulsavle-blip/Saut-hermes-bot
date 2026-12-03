@@ -33,9 +33,10 @@ test('refus, panne et réseau coupé sont des états, pas des exceptions', async
   assert.equal((await consulter('w', { fetchImpl: async () => { throw new Error('coupé'); } })).etat, 'erreur');
 });
 
-test('premier passage complet : un signe de vie, pas d\'alerte', () => {
+test('premier passage complet : « en route » une fois, pas d\'alerte', () => {
   const r = decider(ETAT_INITIAL, complet, T0, config);
-  assert.deepEqual(r.messages.map((m) => m.priorite), ['min']);
+  assert.deepEqual(titres(r), ['Saut Hermès : le bot est en route']);
+  assert.deepEqual(r.messages.map((m) => m.priorite), ['default']);
   assert.deepEqual(decider(r.etat, complet, T0 + 5 * MIN, config).messages, []);
 });
 

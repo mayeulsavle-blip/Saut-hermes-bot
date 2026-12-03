@@ -20,36 +20,38 @@ combien de places. À toi de regarder : 2 places, dimanche 21 mars.
 ## Recevoir les alertes (une fois)
 
 1. Sur l'iPhone, installe l'app **ntfy** (App Store).
-2. Dans l'app : « + », saisis le nom du sujet (la ligne `sujet` de
-   `config.json`), abonne-toi. Dans les réglages du sujet, autorise les
-   notifications urgentes à sonner même en silencieux.
+2. Dans l'app : « + », saisis le nom de ton sujet, abonne-toi. Dans les
+   réglages du sujet, autorise les notifications urgentes à sonner même en
+   silencieux.
 
 Ce nom tient lieu de mot de passe : quiconque le connaît peut lire et
-envoyer les alertes. Il est dans le dépôt parce que le dépôt est privé.
+envoyer les alertes. Le dépôt est public : il n'y figure nulle part.
 
 ## Sur GitHub (tourne tout seul)
 
-Rien à régler. Rythme : toutes les 20 minutes de 7 h à 23 h, une fois par
-heure la nuit — c'est ce que permettent les 2 000 minutes gratuites d'un
-dépôt privé (elles sont communes à tous tes dépôts privés). GitHub peut
-retarder un passage de quelques minutes. Un signe de vie arrive une fois par
-jour : s'il ne vient plus, regarde l'onglet Actions.
+1. Dépôt → Settings → Secrets and variables → Actions → « New repository
+   secret » : nom `NTFY_TOPIC`, valeur le nom de ton sujet.
+2. Onglet Actions → « Surveiller la billetterie » → « Run workflow » pour un
+   premier passage : « le bot est en route » arrive sur le téléphone.
 
-Pour passer à 5 minutes, il faut un dépôt public (minutes gratuites), et
-donc, dans cet ordre : choisir un **nouveau** sujet, le mettre dans le secret
-`NTFY_TOPIC` (Settings → Secrets and variables → Actions), vider `sujet` dans
-`config.json`, rendre le dépôt public, puis mettre `'*/5 * * * *'` dans
-`.github/workflows/watch.yml`. Un dépôt public voit ses tâches planifiées
-suspendues après 60 jours sans commit (« Enable workflow » pour repartir).
+Rythme : toutes les 5 minutes (gratuit parce que le dépôt est public).
+GitHub peut retarder un passage de quelques minutes. Un signe de vie discret
+arrive une fois par jour : s'il ne vient plus, regarde l'onglet Actions.
+
+GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans
+commit. Il prévient par mail ; « Enable workflow » dans l'onglet Actions
+suffit à repartir.
 
 ## Sur ton ordinateur (quand tu es devant)
 
 Il faut [Node.js](https://nodejs.org) 20 ou plus. Rien d'autre à installer.
 
 ```
-npm run essai     # une notification d'essai
-npm run watch     # surveille une fois par minute
+NTFY_TOPIC=ton-sujet npm run essai     # une notification d'essai
+NTFY_TOPIC=ton-sujet npm run watch     # surveille une fois par minute
 ```
+
+Sous Windows (PowerShell) : `$env:NTFY_TOPIC="ton-sujet"; npm run watch`.
 
 Quand la billetterie rouvre, l'ordinateur sonne et ouvre la page dans ton
 navigateur habituel, en plus de la notification.
