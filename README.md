@@ -36,7 +36,7 @@ envoyer les alertes. Le dépôt est public : il n'y figure nulle part.
 ## Là où ça tourne : Supabase
 
 La surveillance tourne toute seule dans un projet Supabase, **toutes les
-2 minutes**, sans ordinateur. Elle y ajoute, sans toucher au reste :
+minutes**, sans ordinateur. Elle y ajoute, sans toucher au reste :
 
 - une fonction `saut-hermes` (un passage : lire la billetterie, décider) ;
 - une table `saut_hermes_etat` (ce que le bot retient, le sujet ntfy, la clé

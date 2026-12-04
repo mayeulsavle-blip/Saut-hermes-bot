@@ -87,10 +87,10 @@ create trigger saut_hermes_envois_nouveau
   after insert on public.saut_hermes_envois
   for each statement execute function public.saut_hermes_envois_nouveau();
 
--- Toutes les 2 minutes : renvoyer ce qui n'est pas parti, puis un passage.
+-- Toutes les minutes : renvoyer ce qui n'est pas parti, puis un passage.
 select cron.schedule(
   'saut-hermes',
-  '*/2 * * * *',
+  '* * * * *',
   $$
   select public.saut_hermes_pousser();
   select net.http_post(

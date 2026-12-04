@@ -1,4 +1,4 @@
-// Un passage du bot, sur Supabase. Appelé toutes les 2 minutes par pg_cron
+// Un passage du bot, sur Supabase. Appelé toutes les minutes par pg_cron
 // (voir ../../install.sql). La logique est celle du dépôt, sans copie
 // réécrite : availability.mjs, decide.mjs, ntfy.mjs (seul corpsNtfy sert) et
 // config.json sont les fichiers de src/ et de la racine, déposés à côté de

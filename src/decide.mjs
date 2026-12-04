@@ -116,7 +116,7 @@ export function decider(precedent, releve, maintenant, config) {
       titre: premier ? 'Saut Hermès : le bot est en route' : 'Saut Hermès : le bot surveille',
       texte: premier
         ? `La billetterie est ${ouvert ? 'OUVERTE' : 'complète'}. Tu seras prévenu ici dès qu'elle change.`
-        : ouvert ? 'La billetterie est toujours OUVERTE.' : 'Toujours complet. Je continue de regarder toutes les 2 minutes.',
+        : ouvert ? 'La billetterie est toujours OUVERTE.' : 'Toujours complet. Je continue de surveiller.',
       priorite: 'default',
       lien,
     });
