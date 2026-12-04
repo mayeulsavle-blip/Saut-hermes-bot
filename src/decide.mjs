@@ -33,7 +33,9 @@ export function dernierRendezVous(maintenant, config) {
     const [hh, mm] = t.split(':').map(Number);
     return (ici - (hh * 60 + mm) + 1440) % 1440;
   });
-  return maintenant - Math.min(...ecarts) * MIN;
+  // À la minute près : sinon le passage suivant, quelques millisecondes plus
+  // tard dans sa minute, croit le rendez-vous postérieur au signe déjà envoyé.
+  return Math.floor(maintenant / MIN) * MIN - Math.min(...ecarts) * MIN;
 }
 
 export function decider(precedent, releve, maintenant, config) {

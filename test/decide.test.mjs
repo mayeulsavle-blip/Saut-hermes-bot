@@ -154,3 +154,14 @@ test("le dimanche est repéré où qu'il soit dans l'étape, et dit dans l'alert
   assert.equal(r.messages[0].priorite, 'urgent');
   assert.match(r.messages[0].titre, /DIMANCHE/);
 });
+
+test("un seul signe de vie par rendez-vous, même si le passage suivant tombe plus tard dans sa minute", () => {
+  const config = { billetterie: 'x', places: 2, seance: 's', rappelMinutes: 10, pauseSiBloqueMinutes: 60, signesDeVie: ['09:00', '19:00'], fuseau: 'Europe/Paris' };
+  const complet = { etat: 'complet', slug: 'x-soldout', titre: '' };
+  const t = Date.UTC(2026, 11, 4, 8, 0, 0, 300); // 9 h 00 à Paris
+  const avant = { ...ETAT_INITIAL, etat: 'complet', slug: 'x-soldout', dernierSigneDeVie: t - 3600e3 };
+  const un = decider(avant, complet, t, config);
+  assert.equal(un.messages.length, 1);
+  const deux = decider(un.etat, complet, t + 60e3 + 400, config);
+  assert.equal(deux.messages.length, 0);
+});
